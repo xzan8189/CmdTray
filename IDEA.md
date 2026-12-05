@@ -1,0 +1,1 @@
+Vorrei fare un'applicazione per windows e macos dove ti salva in automatico uno storico dei comandi (shell, bash, cmd, ecc...), recuperando sempre l'ultimo elemento dalla clipboard, e te li fa visualizzare in sovraimpressione sul desktop se ci passi sopra col mouse. Mi fai un design di questa applicazione

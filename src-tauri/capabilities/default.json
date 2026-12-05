@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Permessi base della finestra overlay",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
