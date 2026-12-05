@@ -44,15 +44,17 @@ App Tauri v2 (Windows/macOS) che monitora la clipboard, salva i comandi shell in
 
 ## Release automatiche su GitHub (pipeline, non manuale)
 
-Le release NON si creano a mano: la workflow `.github/workflows/release.yml` gira a ogni push/merge su `main` e:
+Le release NON si creano a mano: la workflow `.github/workflows/release.yml` gira a ogni push/merge su `main` e ha due job:
 
 1. legge la versione dal campo `version` di `src-tauri/tauri.conf.json`;
-2. se la release `v<version>` non esiste ancora, la crea con tag sul commit di `main` e release notes generate automaticamente da GitHub (`--generate-notes`);
-3. se la release esiste già (versione non bumpata), esce senza fare nulla: push multipli su `main` senza bump non generano release duplicate.
+2. job `release` (ubuntu): se la release `v<version>` non esiste ancora, la crea con tag sul commit di `main`; le release notes sono generate dai commit dal tag precedente (`git log --no-merges`, passate via `--notes-file`); se la release esiste già (versione non bumpata), esce senza fare nulla;
+3. job `build` (windows, `needs: release`): **sempre** esegue `tauri build` e allega MSI + NSIS alla release della versione corrente (`gh release upload --clobber`) — l'eseguibile è prodotto sempre dalla pipeline, mai buildato a mano;
+4. push multipli su `main` senza bump non generano release duplicate, ma il job `build` ricompila e rinfresca gli asset della release esistente.
 
 Regole collegate:
 
 - Il bump di versione avviene sulla `release/*`/`hotfix/*` PRIMA del merge in `main` (vedi gitflow sopra).
+- L'eseguibile (MSI/NSIS) è generato solo dalla CI: non committare i bundle in git (stanno in `src-tauri/target/`, gitignored).
 - Verifica esito: tab Actions e Releases del repo (https://github.com/xzan8189/CmdTray/actions).
 - Non usare `gh release create` a mano per lo stesso tag: la pipeline è l'unica fonte delle release.
 - La workflow richiede `permissions: contents: write` (già configurata nel file).
