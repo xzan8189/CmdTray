@@ -4,16 +4,16 @@ App Tauri v2 (Windows/macOS) che monitora la clipboard, salva i comandi shell in
 
 ## Dev environment
 
-- Prerequisiti: Node.js (presente), Rust via rustup (**non installato su questa macchina**: `~/.cargo` non esiste, `cargo` non è in PATH), dipendenze Tauri v2 per OS (su Windows: MSVC Build Tools + WebView2 — https://tauri.app/start/prerequisites/).
-- Setup: `npm install` (devDeps: solo `@tauri-apps/cli` ^2).
-- Icone: `src-tauri/icons/` **non esiste**; vanno generate da un PNG 1024x1024 prima di buildare: `npx tauri icon percorso/icona.png`.
-- La repo **non è un repo git** (nessun `.git`): non ci sono commit né lockfile (`Cargo.lock` assente).
+- Prerequisiti installati su questa macchina: Node.js, MSVC Build Tools, WebView2, Rust via rustup (toolchain `stable-msvc`, cargo 1.100.1 in `~/.cargo/bin`; nelle shell aperte prima dell'installazione serve `export PATH="$HOME/.cargo/bin:$PATH"`).
+- Setup: `npm install` (devDeps: solo `@tauri-apps/cli` 2.13.0; `node_modules/` già presente).
+- Icone: generate e committate in `src-tauri/icons/` da `scripts/make_icon.py` (PNG 1024x1024 → `icon-src.png` → `npx tauri icon icon-src.png`); per rifarle è sufficiente rieseguire lo script.
+- La repo è git (branch `main`); `Cargo.lock` e `package-lock.json` sono committati (lockfile di app: non cancellarli).
 
 ## Build & test
 
-- `npm run dev` → `tauri dev` (sviluppo con hot-reload).
-- `npm run build` → `tauri build` (bundle release; fallisce se mancano le icone, vedi `bundle.icon` in `tauri.conf.json`).
-- Nessun script di test né di lint. Verifica minima: `npm run build`, oppure `cargo check` dentro `src-tauri/`.
+- `npm run dev` → `tauri dev` (sviluppo con hot-reload; prima build debug ~40s).
+- `npm run build` → `tauri build` (release; produce MSI + NSIS in `src-tauri/target/release/bundle/`; WiX/NSIS vengono scaricati da Tauri al primo build).
+- Nessun framework di test né lint. Verifica minima: `cargo check` dentro `src-tauri/` (verde, zero warning) oppure `npm run build`.
 
 ## Architettura
 
@@ -34,8 +34,8 @@ App Tauri v2 (Windows/macOS) che monitora la clipboard, salva i comandi shell in
 
 ## Pitfalls
 
-- `npm run dev`/`build` non funzionano finché Rust non è installato (rustup + target MSVC); `cargo check` va avviato solo dopo.
-- Senza `src-tauri/icons/` sia `tauri build` che il tray/window icon (`app.default_window_icon()`) falliscono: genera le icone come prima cosa dopo `npm install`.
+- Il watcher salta testi identici al precedente (`state.last`): il `count` in DB sale solo se lo stesso comando riappare **dopo** un testo intermedio non salvato; copie consecutive identiche non producono righe né incrementi.
+- I verbi cmd senza flag (`copy a b`, `del x`) e i verbi PS fuori da `Get-/Set-/New-/Invoke-/Remove-` senza flag (`Stop-Process` nudo) NON passano `looks_like_command`: non è un bug del watcher, è l'euristica.
 - Il DB reale sta in `app_data_dir()/history.db` (identifier `dev.cmdtray.app` → su Windows `%APPDATA%/dev.cmdtray.app/history.db`): sviluppando su questa macchina si accumula storico vero; per test "puliti" elimina quel file.
 - Il watcher polla la clipboard ogni 400 ms e scarta testi >500 char o >3 righe; se una modifica a `filter.rs` non salva nulla, controlla prima l'euristica `looks_like_command` (prefissi in `PREFIXES`, flag, pipe/`&&`).
 - `upsert` incrementa `count` solo se il testo è identico all'ultima riga salvata (non dedup globale): non aspettarti un GROUP BY.
