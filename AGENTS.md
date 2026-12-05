@@ -32,6 +32,31 @@ App Tauri v2 (Windows/macOS) che monitora la clipboard, salva i comandi shell in
 - `copy_command` aggiorna `state.last` prima di scrivere sulla clipboard: serve al watcher per non ri-salvare la propria copia — non rimuovere questa riga.
 - Dimensioni finestra: `tauri.conf.json` (main 44x96) deve restare allineato a `PILL`/`PANEL` in `lib.rs`; il resize lo fa il comando `set_expanded`.
 
+## Branching strategy (gitflow)
+
+- `main` = produzione: accetta solo merge da `release/*` o `hotfix/*`; a ogni merge in `main` la pipeline crea la release su GitHub (sezione successiva).
+- `develop` = integrazione: i `feature/*` si diramano da `develop` e vi tornano dentro; `main` non riceve mai merge diretti da `feature/*`.
+- `release/<versione>` (es. `release/0.2.0`): si dirama da `develop` per stabilizzare una release; ammessi solo bugfix minimi; bump di versione qui dentro; merge in `main` e in `develop`.
+- `hotfix/<descrizione>`: si dirama da `main`, bump di patch qui dentro, merge in `main` e `develop`.
+- Il bump di versione (`version` in `src-tauri/tauri.conf.json` E `package.json`, stessi valori) avviene sulla `release/*` o `hotfix/*`: al merge in `main` è il bump a far scattare la nuova release `v<version>`.
+- Tag semver con prefisso `v`: `vMAJOR.MINOR.PATCH` (i tag li crea la pipeline, non a mano).
+- Mai force-push su `main`/`develop`; mai commit diretti su `main`.
+
+## Release automatiche su GitHub (pipeline, non manuale)
+
+Le release NON si creano a mano: la workflow `.github/workflows/release.yml` gira a ogni push/merge su `main` e:
+
+1. legge la versione dal campo `version` di `src-tauri/tauri.conf.json`;
+2. se la release `v<version>` non esiste ancora, la crea con tag sul commit di `main` e release notes generate automaticamente da GitHub (`--generate-notes`);
+3. se la release esiste già (versione non bumpata), esce senza fare nulla: push multipli su `main` senza bump non generano release duplicate.
+
+Regole collegate:
+
+- Il bump di versione avviene sulla `release/*`/`hotfix/*` PRIMA del merge in `main` (vedi gitflow sopra).
+- Verifica esito: tab Actions e Releases del repo (https://github.com/xzan8189/CmdTray/actions).
+- Non usare `gh release create` a mano per lo stesso tag: la pipeline è l'unica fonte delle release.
+- La workflow richiede `permissions: contents: write` (già configurata nel file).
+
 ## Pitfalls
 
 - Il watcher salta testi identici al precedente (`state.last`): il `count` in DB sale solo se lo stesso comando riappare **dopo** un testo intermedio non salvato; copie consecutive identiche non producono righe né incrementi.
