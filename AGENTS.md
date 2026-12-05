@@ -47,7 +47,7 @@ App Tauri v2 (Windows/macOS) che monitora la clipboard, salva i comandi shell in
 Le release NON si creano a mano: la workflow `.github/workflows/release.yml` gira a ogni push/merge su `main` e:
 
 1. legge la versione dal campo `version` di `src-tauri/tauri.conf.json`;
-2. se la release `v<version>` non esiste ancora, la crea con tag sul commit di `main` e release notes generate automaticamente da GitHub (`--generate-notes`);
+2. se la release `v<version>` non esiste ancora, la crea con tag sul commit di `main`; le release notes sono generate dai commit dal tag precedente (`git log --no-merges`, passate via `--notes-file`);
 3. se la release esiste già (versione non bumpata), esce senza fare nulla: push multipli su `main` senza bump non generano release duplicate.
 
 Regole collegate:

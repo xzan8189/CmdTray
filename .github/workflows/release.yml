@@ -4,6 +4,7 @@ name: Release
 # Idempotente: se la release per la versione corrente esiste già, esce senza fare nulla.
 # La versione di riferimento è il campo "version" in src-tauri/tauri.conf.json:
 # il bump avviene sulla release/* o hotfix/* prima del merge in main.
+# Le release notes sono generate dai commit (git log --no-merges) dal tag precedente.
 
 on:
   push:
@@ -17,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # serve la storia completa e i tag per git describe / git log
 
       - name: Leggi la versione da tauri.conf.json
         id: ver
@@ -33,4 +36,11 @@ jobs:
             echo "Release $TAG esiste già: skip"
             exit 0
           fi
-          gh release create "$TAG" --title "$TAG" --generate-notes
+          # Notes dai commit dal tag precedente (merge esclusi);
+          # prima release (nessun tag): tutta la storia.
+          if PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null); then
+            git log "$PREV_TAG"..HEAD --no-merges --pretty=format:"- %s" > release-notes.md
+          else
+            git log --no-merges --pretty=format:"- %s" > release-notes.md
+          fi
+          gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
