@@ -1,24 +1,63 @@
 * { box-sizing: border-box; }
+
+:root {
+  /* Moltiplicatore di durate: il JS lo mette a 1 / velocità scelta nel pannello impostazioni. */
+  --anim-speed: 1;
+}
+
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
   font: 13px system-ui, sans-serif; color: #eee; user-select: none; }
 #root { height: 100%; }
 
 #pill { display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 4px; height: 100%; background: rgba(30,30,30,.4); border-radius: 22px 0 0 22px;
-  transition: background .2s; }
+  transition: background calc(.2s * var(--anim-speed)); }
 #pill:hover { background: rgba(30,30,30,.75); }
-#pill.pulse { animation: pulse .6s; }
-.glyph { font: 600 15px ui-monospace, Consolas, monospace; }
-#count { font-size: 11px; opacity: .8; }
+#pill.pulse { animation: pulse calc(.6s * var(--anim-speed)); }
+#pill.restore { animation: pill-in calc(.15s * var(--anim-speed)) ease-out; }
+.glyph { font: 600 15px ui-monospace, Consolas, monospace; transition: transform calc(.15s * var(--anim-speed)) ease-out; }
+#pill:hover .glyph { transform: scale(1.18); }
+#count { font-size: 11px; opacity: .8; transition: opacity calc(.15s * var(--anim-speed)) ease-out; }
+#pill:hover #count { opacity: 1; }
 @keyframes pulse { 50% { background: rgba(80,140,255,.8); } }
 
 #panel { display: none; height: 100%; padding: 10px; background: rgba(32,32,32,.96);
   border: .5px solid rgba(255,255,255,.15); border-right: none; border-radius: 12px 0 0 12px;
   flex-direction: column; gap: 8px; }
 body.open #pill { display: none; }
-body.open #panel { display: flex; }
+body.open #panel { display: flex; animation: panel-in calc(.18s * var(--anim-speed)) ease-out; }
+body.open.closing #panel { animation: panel-out calc(.16s * var(--anim-speed)) ease-in forwards; }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes panel-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(24px); }
+}
 
-#search { width: 100%; padding: 7px 9px; border-radius: 8px; border: .5px solid rgba(255,255,255,.2);
+/* Viste del pannello: storico e impostazioni si alternano via attributo [hidden].
+   La regola [hidden] esplicita serve perché il display:flex sopra vince sullo stile UA. */
+#view-main, #view-settings { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+#view-main[hidden], #view-settings[hidden] { display: none; }
+#view-settings { gap: 14px; }
+.settings-group { display: flex; flex-direction: column; gap: 6px; }
+.panel-head { display: flex; align-items: center; gap: 6px; }
+.settings-head { display: flex; align-items: center; gap: 8px; }
+.settings-title { font-weight: 600; }
+#view-settings label { opacity: .8; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; }
+#speed-val { font: 12px ui-monospace, Consolas, monospace; opacity: .8; }
+#speed { width: 100%; accent-color: #6aa7ff; }
+.icon-btn { flex: none; display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border: .5px solid rgba(255,255,255,.2); border-radius: 8px;
+  background: rgba(255,255,255,.06); color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.icon-btn:hover { background: rgba(255,255,255,.14); }
+.text-btn { padding: 4px 10px; border: .5px solid rgba(255,255,255,.2); border-radius: 8px;
+  background: rgba(255,255,255,.06); color: inherit; cursor: pointer; }
+.text-btn:hover { background: rgba(255,255,255,.14); }
+
+#search { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 8px; border: .5px solid rgba(255,255,255,.2);
   background: rgba(255,255,255,.06); color: inherit; outline: none; user-select: text; }
 #list { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
 .row { display: flex; align-items: center; gap: 6px; padding: 7px 4px;
@@ -34,3 +73,11 @@ body.open #panel { display: flex; }
 .del:hover { opacity: 1; }
 .row.flash { background: rgba(80,200,120,.25); }
 #hint { font-size: 11px; opacity: .55; }
+
+@keyframes pill-in {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pill, .glyph, #count, #panel { animation: none !important; transition: none !important; }
+}
