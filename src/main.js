@@ -6,16 +6,39 @@ const countEl = document.getElementById('count');
 const search = document.getElementById('search');
 const list = document.getElementById('list');
 
+const CLOSE_ANIM_MS = 160; // deve coincidere con la durata di panel-out in style.css
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 let expanded = false;
 let openTimer = null;
 let closeTimer = null;
+let expandGen = 0; // generazione espansione: invalida i percorsi di chiusura in corso
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function setExpanded(v) {
   if (expanded === v) return;
   expanded = v;
-  document.body.classList.toggle('open', v);
-  await invoke('set_expanded', { expanded: v });
-  if (v) refresh();
+  const gen = ++expandGen;
+  if (v) {
+    document.body.classList.remove('closing');
+    document.body.classList.add('open');
+    await invoke('set_expanded', { expanded: true });
+    if (gen === expandGen) refresh();
+    return;
+  }
+  // Chiusura: il pannello scivola verso il bordo destro sfumando, poi la finestra
+  // torna a dimensione pillola (resize su contenuto già invisibile) e la pillola
+  // riappare con un piccolo scale-in.
+  document.body.classList.add('closing');
+  await sleep(reduceMotion.matches ? 0 : CLOSE_ANIM_MS);
+  if (gen !== expandGen) return; // nel frattempo si è riaperti: lasciate perdere
+  await invoke('set_expanded', { expanded: false });
+  if (gen !== expandGen) return;
+  document.body.classList.remove('closing', 'open');
+  pill.classList.remove('restore', 'pulse');
+  void pill.offsetWidth; // force reflow: fa ripartire l'animazione
+  pill.classList.add('restore');
 }
 
 async function refreshCount() {
@@ -86,7 +109,7 @@ search.addEventListener('input', refresh);
 listen('history-updated', () => {
   refreshCount();
   if (expanded) refresh();
-  pill.classList.remove('pulse');
+  pill.classList.remove('pulse', 'restore');
   void pill.offsetWidth;
   pill.classList.add('pulse');
 });
