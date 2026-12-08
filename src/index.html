@@ -10,9 +10,44 @@
   <div id="root">
     <div id="pill"><span class="glyph">&gt;_</span><span id="count">0</span></div>
     <div id="panel">
-      <input id="search" type="text" placeholder="Cerca nello storico" autocomplete="off" />
-      <div id="list"></div>
-      <div id="hint">Clic: copia · Destro: fissa · ×: elimina</div>
+      <div id="view-main">
+        <div class="panel-head">
+          <input id="search" type="text" placeholder="Cerca nello storico" autocomplete="off" />
+          <button id="gear" class="icon-btn" title="Impostazioni" aria-label="Impostazioni">&#9881;</button>
+        </div>
+        <div id="list"></div>
+        <div id="hint">Clic: copia · Destro: fissa · ×: elimina</div>
+      </div>
+      <div id="view-settings" hidden>
+        <div class="settings-head">
+          <button id="back" class="icon-btn" title="Indietro" aria-label="Indietro">&#8592;</button>
+          <span class="settings-title">Impostazioni</span>
+        </div>
+        <div class="settings-group">
+          <label for="speed">Velocità animazioni</label>
+          <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" />
+          <div class="settings-row">
+            <span id="speed-val">1.0&times;</span>
+            <button id="speed-reset" class="text-btn">Ripristina</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label for="close-delay">Chiusura automatica</label>
+          <input id="close-delay" type="range" min="0.2" max="2" step="0.1" value="0.4" />
+          <div class="settings-row">
+            <span id="close-delay-val">0.4s</span>
+            <button id="close-delay-reset" class="text-btn">Ripristina</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label for="open-delay">Apertura automatica</label>
+          <input id="open-delay" type="range" min="0" max="1" step="0.05" value="0.15" />
+          <div class="settings-row">
+            <span id="open-delay-val">0.15s</span>
+            <button id="open-delay-reset" class="text-btn">Ripristina</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <script src="main.js"></script>
