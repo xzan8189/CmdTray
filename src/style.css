@@ -8,15 +8,27 @@ html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
   transition: background .2s; }
 #pill:hover { background: rgba(30,30,30,.75); }
 #pill.pulse { animation: pulse .6s; }
-.glyph { font: 600 15px ui-monospace, Consolas, monospace; }
-#count { font-size: 11px; opacity: .8; }
+#pill.restore { animation: pill-in .15s ease-out; }
+.glyph { font: 600 15px ui-monospace, Consolas, monospace; transition: transform .15s ease-out; }
+#pill:hover .glyph { transform: scale(1.18); }
+#count { font-size: 11px; opacity: .8; transition: opacity .15s ease-out; }
+#pill:hover #count { opacity: 1; }
 @keyframes pulse { 50% { background: rgba(80,140,255,.8); } }
 
 #panel { display: none; height: 100%; padding: 10px; background: rgba(32,32,32,.96);
   border: .5px solid rgba(255,255,255,.15); border-right: none; border-radius: 12px 0 0 12px;
   flex-direction: column; gap: 8px; }
 body.open #pill { display: none; }
-body.open #panel { display: flex; }
+body.open #panel { display: flex; animation: panel-in .18s ease-out; }
+body.open.closing #panel { animation: panel-out .16s ease-in forwards; }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes panel-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(24px); }
+}
 
 #search { width: 100%; padding: 7px 9px; border-radius: 8px; border: .5px solid rgba(255,255,255,.2);
   background: rgba(255,255,255,.06); color: inherit; outline: none; user-select: text; }
@@ -34,3 +46,11 @@ body.open #panel { display: flex; }
 .del:hover { opacity: 1; }
 .row.flash { background: rgba(80,200,120,.25); }
 #hint { font-size: 11px; opacity: .55; }
+
+@keyframes pill-in {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pill, .glyph, #count, #panel { animation: none !important; transition: none !important; }
+}
